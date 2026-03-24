@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>ラーメン注文シミュレーター（トッピング拡張版）</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+        h2 {
+            font-size: 1.2rem;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        .section {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        .topping-label {
+            color: #d35400;
+            font-weight: bold;
+        }
+        .result-box {
+            background: #2c3e50;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+        }
+        .kitchen-display {
+            background: #000;
+            color: #0f0;
+            font-family: monospace;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 150px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        .add-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .add-btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel">
+        <h2>🍜 客用タブレット端末</h2>
+        
+        <div class="section">
+            <strong>スープ (必ず1つ選択)</strong>
+            <label><input type="radio" name="soup" value="1000" onchange="updateOrder()"> しょうゆ (1000)</label>
+            <label><input type="radio" name="soup" value="2000" onchange="updateOrder()"> みそ (2000)</label>
+            <label><input type="radio" name="soup" value="3000" onchange="updateOrder()" checked> しお (3000)</label>
+            <label><input type="radio" name="soup" value="4000" onchange="updateOrder()"> とんこつ (4000)</label>
+        </div>
+
+        <div class="section">
+            <strong>麺の太さ (必ず1つ選択)</strong>
+            <label><input type="radio" name="noodle" value="100" onchange="updateOrder()"> 普通麺 (100)</label>
+            <label><input type="radio" name="noodle" value="200" onchange="updateOrder()" checked> 細麺 (200)</label>
+            <label><input type="radio" name="noodle" value="300" onchange="updateOrder()"> 太麺 (300)</label>
+        </div>
+
+        <div class="section">
+            <strong>トッピング (最大6種類まで対応済)</strong>
+            <label><input type="checkbox" class="topping" value="1" onchange="updateOrder()" checked> 玉子 (1)</label>
+            <label><input type="checkbox" class="topping" value="2" onchange="updateOrder()"> コーン (2)</label>
+            <label><input type="checkbox" class="topping" value="4" onchange="updateOrder()"> のり (4)</label>
+            <label><input type="checkbox" class="topping" value="8" onchange="updateOrder()"> メンマ (8)</label>
+            <label class="topping-label"><input type="checkbox" class="topping" value="16" onchange="updateOrder()"> もやし (16)</label>
+            <label class="topping-label"><input type="checkbox" class="topping" value="32" onchange="updateOrder()"> 背油 (32)</label>
+            
+            <button class="add-btn" onclick="tryAddSeventhTopping()">＋ 7種類目の具材(ねぎ等)をメニューに追加</button>
+        </div>
+
+        <div class="result-box">
+            送信データ: <span id="sent-data">3201</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>👨‍🍳 厨房ディスプレイ</h2>
+        <div class="kitchen-display" id="kitchen-display">
+            注文を待機しています...
+        </div>
+    </div>
+
+    <script>
+        function updateOrder() {
+            let totalValue = 0;
+
+            const soupVal = parseInt(document.querySelector('input[name="soup"]:checked').value);
+            totalValue += soupVal;
+
+            const noodleVal = parseInt(document.querySelector('input[name="noodle"]:checked').value);
+            totalValue += noodleVal;
+
+            const toppings = document.querySelectorAll('.topping:checked');
+            toppings.forEach(t => {
+                totalValue += parseInt(t.value);
+            });
+
+            document.getElementById('sent-data').innerText = totalValue;
+
+            decodeOrder(totalValue);
+        }
+
+        function decodeOrder(orderData) {
+            let displayHtml = "【新規注文】<br>";
+
+            const soupCode = Math.floor(orderData / 1000) * 1000;
+            if (soupCode === 1000) displayHtml += "スープ: しょうゆ<br>";
+            else if (soupCode === 2000) displayHtml += "スープ: みそ<br>";
+            else if (soupCode === 3000) displayHtml += "スープ: しお<br>";
+            else if (soupCode === 4000) displayHtml += "スープ: とんこつ<br>";
+
+            const noodleCode = Math.floor((orderData % 1000) / 100) * 100;
+            if (noodleCode === 100) displayHtml += "　　麺: 普通麺<br>";
+            else if (noodleCode === 200) displayHtml += "　　麺: 細麺<br>";
+            else if (noodleCode === 300) displayHtml += "　　麺: 太麺<br>";
+
+            // トッピングの特定 (下2桁)
+            const toppingCode = orderData % 100;
+            let toppingList = [];
+            
+            if (toppingCode & 1) toppingList.push("玉子");
+            if (toppingCode & 2) toppingList.push("コーン");
+            if (toppingCode & 4) toppingList.push("のり");
+            if (toppingCode & 8) toppingList.push("メンマ");
+            // 追加された2種類の具材
+            if (toppingCode & 16) toppingList.push("もやし");
+            if (toppingCode & 32) toppingList.push("背油");
+
+            if (toppingList.length > 0) {
+                displayHtml += "具　材: " + toppingList.join("、") + "<br>";
+            } else {
+                displayHtml += "具　材: なし<br>";
+            }
+
+            document.getElementById('kitchen-display').innerHTML = displayHtml;
+        }
+
+        // 7種類目を追加しようとした時のエラー関数
+        function tryAddSeventhTopping() {
+            const errorMessage = "【システムエラー】\n" +
+                                 "これ以上トッピングの種類をメニューに増やすことはできません！\n\n" +
+                                 "＜理由＞\n" +
+                                 "7種類目の具材には数値の「64」を割り当てる必要があります。\n" +
+                                 "もし「全部のせ（7種類すべて）」を注文された場合、\n" +
+                                 "1 + 2 + 4 + 8 + 16 + 32 + 64 ＝【127】となります。\n\n" +
+                                 "送信データの下2桁（0〜99）の範囲に収まらなくなり、\n" +
+                                 "厨房側で『麺の太さ(100の位)』と区別がつかなくなってしまいます！";
+            alert(errorMessage);
+        }
+
+        window.onload = updateOrder;
+    </script>
+</body>
+</html>
